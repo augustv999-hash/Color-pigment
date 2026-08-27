@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pigment Color Lab & Challenge Game</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #06b6d4;
+            --accent-magenta: #ec4899;
+            --accent-yellow: #eab308;
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+            --accent-blue: #3b82f6;
+            --accent-purple: #a855f7;
+            --border-color: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ec4899, #eab308, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 1050px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 850px) {
+            .container {
+                grid-template-columns: 1.1fr 0.9fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        /* Mode Tabs */
+        .tab-menu {
+            display: flex;
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-card);
+            color: var(--text-main);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Canvas Display */
+        .preview-area {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .object-display {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 4px solid #ffffff22;
+            box-shadow: inset 0 -15px 30px rgba(0,0,0,0.5), 0 10px 25px rgba(0,0,0,0.5);
+            transition: background-color 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .object-display::after {
+            content: '';
+            position: absolute;
+            top: 5%;
+            left: 15%;
+            width: 70%;
+            height: 35%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.4), rgba(255,255,255,0));
+            border-radius: 50%;
+        }
+
+        /* Pigment Mix Palette Visualization */
+        .palette-view {
+            width: 100%;
+            height: 120px;
+            background: #0d131e;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Controls */
+        .section-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .base-color-picker {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            background: var(--bg-input);
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+
+        .base-color-picker label {
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .base-color-picker input[type="color"] {
+            border: none;
+            width: 40px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .slider-group {
+            margin-bottom: 14px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .slider-label span.val {
+            font-family: monospace;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+            background: var(--bg-input);
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+
+        #cyan-slider::-webkit-slider-thumb { background: var(--accent-cyan); }
+        #magenta-slider::-webkit-slider-thumb { background: var(--accent-magenta); }
+        #yellow-slider::-webkit-slider-thumb { background: var(--accent-yellow); }
+
+        /* Color Info Box */
+        .info-box {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .info-item {
+            background: var(--bg-input);
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .info-item span {
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        /* Challenge Mode Styles */
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-input);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            text-align: center;
+        }
+
+        .stat-box .title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .stat-box .value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        .target-comparison {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin: 15px 0;
+            gap: 10px;
+        }
+
+        .target-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .target-card span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .mini-object {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid #ffffff22;
+            box-shadow: inset 0 -8px 15px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mini-object::after {
+            content: '';
+            position: absolute;
+            top: 5%;
+            left: 15%;
+            width: 70%;
+            height: 35%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.4), rgba(255,255,255,0));
+            border-radius: 50%;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .result-modal {
+            margin-top: 15px;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-modal.show {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .result-modal.great {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid var(--accent-green);
+            color: #4ade80;
+        }
+
+        .result-modal.retry {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid var(--accent-red);
+            color: #fca5a5;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Subtractive Pigment Lab & Challenge</h1>
+        <p>ทดลองผสมสารสีบนวัตถุต้น และพิชิตเกมท้าทายสุ่มปรับสารสีให้ตรงเป้าหมาย</p>
+    </header>
+
+    <div class="container">
+        <!-- Left Panel: Object & Pigment Visualizer -->
+        <div class="card">
+            <div class="tab-menu">
+                <button class="tab-btn active" id="tab-sandbox" onclick="switchTab('sandbox')">🔬 โหมดห้องทดลอง</button>
+                <button class="tab-btn" id="tab-challenge" onclick="switchTab('challenge')">🏆 โหมดเกม Challenge</button>
+            </div>
+
+            <!-- Sandbox Mode Preview -->
+            <div id="sandbox-preview" class="preview-area">
+                <div class="section-subtitle">วัตถุต้นฉบับที่ผสมสารสีลงไป</div>
+                <div class="object-display" id="sandbox-object"></div>
+                
+                <div class="section-subtitle" style="width: 100%; text-align: left; margin-top: 10px;">การผสมวงแหวนสารสี (Subtractive Mix)</div>
+                <div class="palette-view">
+                    <canvas id="pigmentCanvas" width="300" height="120"></canvas>
+                </div>
+            </div>
+
+            <!-- Challenge Mode Preview -->
+            <div id="challenge-preview" class="preview-area hidden">
+                <div class="challenge-header" style="width: 100%;">
+                    <div class="stat-box">
+                        <div class="title">ด่านที่</div>
+                        <div class="value" id="ch-level">1</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="title">คะแนนรวม</div>
+                        <div class="value" id="ch-score">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="title">โควตาตรวจ</div>
+                        <div class="value" id="ch-attempts">3</div>
+                    </div>
+                </div>
+
+                <div class="target-comparison">
+                    <div class="target-card">
+                        <div class="mini-object" id="ch-target-obj"></div>
+                        <span>🎯 สีเป้าหมาย</span>
+                    </div>
+                    <div style="font-size: 1.5rem; color: var(--text-muted);">VS</div>
+                    <div class="target-card">
+                        <div class="mini-object" id="ch-user-obj"></div>
+                        <span>🎨 สีที่คุณผสม</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Info Box -->
+            <div class="info-box">
+                <div class="info-item">
+                    <label>HEX ผลลัพธ์</label>
+                    <span id="hex-val">#FFFFFF</span>
+                </div>
+                <div class="info-item">
+                    <label>RGB สารสีผสม</label>
+                    <span id="rgb-val">255, 255, 255</span>
+                </div>
+                <div class="info-item">
+                    <label>สัดส่วน CMY (%)</label>
+                    <span id="cmy-val">0, 0, 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Controls & Pigment Adjustments -->
+        <div class="card">
+            <!-- Sandbox Controls -->
+            <div id="sandbox-controls">
+                <div class="card-title">
+                    <span>ปรับแต่งสารสีและวัตถุต้น</span>
+                    <button class="btn-secondary" style="width: auto; padding: 4px 12px; font-size: 0.8rem;" onclick="resetSliders()">Reset</button>
+                </div>
+
+                <div class="base-color-picker">
+                    <label for="base-color-input">🎨 สีของวัตถุต้นฉบับ (Base Object Color):</label>
+                    <input type="color" id="base-color-input" value="#ffffff" onchange="updateMixer()">
+                </div>
+
+                <div class="section-subtitle">สัดส่วนการทา/เติมแม่สีวัตถุธาตุ (CMY Pigments):</div>
+
+                <div class="slider-group">
+                    <div class="slider-label" style="color: var(--accent-cyan);">
+                        <span>Cyan (ฟ้าอมเขียว) - Absorbs Red</span>
+                        <span class="val" id="c-text">0%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" class="slider" id="cyan-slider" oninput="updateMixer()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-label" style="color: var(--accent-magenta);">
+                        <span>Magenta (แดงม่วง) - Absorbs Green</span>
+                        <span class="val" id="m-text">0%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" class="slider" id="magenta-slider" oninput="updateMixer()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-label" style="color: var(--accent-yellow);">
+                        <span>Yellow (เหลือง) - Absorbs Blue</span>
+                        <span class="val" id="y-text">0%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" class="slider" id="yellow-slider" oninput="updateMixer()">
+                </div>
+
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 15px; line-height: 1.4;">
+                    * <b>หลักการ Subtractive Mix:</b> การทาสารสีลงบนวัตถุจะเป็นการดูดกลืนแสง สีที่มองเห็นเกิดจากแสงที่สะท้อนออกจากวัตถุต้นหลังผ่านชั้นสารสี
+                </p>
+            </div>
+
+            <!-- Challenge Controls -->
+            <div id="challenge-controls" class="hidden">
+                <div class="card-title">
+                    <span>ควบคุมการผสมสารสี (Challenge)</span>
+                </div>
+
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                    🎯 ภารกิจ: ปรับสไลเดอร์แม่สี Cyan, Magenta, Yellow ด้านล่างเพื่อผสมสีบนวัตถุต้นให้ตรงกับสีเป้าหมายมากที่สุด!
+                </p>
+
+                <div class="slider-group">
+                    <div class="slider-label" style="color: var(--accent-cyan);">
+                        <span>Cyan (ฟ้าอมเขียว)</span>
+                        <span class="val" id="ch-c-text">0%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" class="slider" id="ch-cyan-slider" oninput="updateChallengeMixer()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-label" style="color: var(--accent-magenta);">
+                        <span>Magenta (แดงม่วง)</span>
+                        <span class="val" id="ch-m-text">0%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" class="slider" id="ch-magenta-slider" oninput="updateChallengeMixer()">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-label" style="color: var(--accent-yellow);">
+                        <span>Yellow (เหลือง)</span>
+                        <span class="val" id="ch-y-text">0%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="0" class="slider" id="ch-yellow-slider" oninput="updateChallengeMixer()">
+                </div>
+
+                <button class="btn btn-primary" onclick="submitChallengeAnswer()">🎯 ยืนยันคำตอบ</button>
+                <button class="btn btn-secondary" onclick="startNewChallengeLevel()">🎲 ข้าม / สุ่มโจทย์ใหม่</button>
+
+                <div class="result-modal" id="ch-result-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global States
+        let currentTab = 'sandbox';
+        
+        // Challenge State
+        let level = 1;
+        let score = 0;
+        let attemptsLeft = 3;
+        let targetPigment = { c: 0, m: 0, y: 0 };
+        let targetBaseColor = { r: 255, g: 255, b: 255 };
+
+        const canvas = document.getElementById('pigmentCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('tab-sandbox').classList.toggle('active', tab === 'sandbox');
+            document.getElementById('tab-challenge').classList.toggle('active', tab === 'challenge');
+
+            document.getElementById('sandbox-preview').classList.toggle('hidden', tab !== 'sandbox');
+            document.getElementById('sandbox-controls').classList.toggle('hidden', tab !== 'sandbox');
+
+            document.getElementById('challenge-preview').classList.toggle('hidden', tab !== 'challenge');
+            document.getElementById('challenge-controls').classList.toggle('hidden', tab !== 'challenge');
+
+            if (tab === 'sandbox') {
+                updateMixer();
+            } else {
+                if (level === 1 && score === 0 && attemptsLeft === 3) {
+                    startNewChallengeLevel();
+                } else {
+                    updateChallengeMixer();
+                }
+            }
+        }
+
+        // --- SANDBOX LOGIC ---
+        function updateMixer() {
+            const baseHex = document.getElementById('base-color-input').value;
+            const c = parseInt(document.getElementById('cyan-slider').value) / 100;
+            const m = parseInt(document.getElementById('magenta-slider').value) / 100;
+            const y = parseInt(document.getElementById('yellow-slider').value) / 100;
+
+            document.getElementById('c-text').innerText = Math.round(c * 100) + '%';
+            document.getElementById('m-text').innerText = Math.round(m * 100) + '%';
+            document.getElementById('y-text').innerText = Math.round(y * 100) + '%';
+
+            // Convert base hex to RGB
+            const baseRGB = hexToRgb(baseHex);
+
+            // Subtractive Absorption Math
+            const resultRGB = calculateSubtractive(baseRGB, c, m, y);
+
+            // Update DOM UI
+            const objectDisplay = document.getElementById('sandbox-object');
+            objectDisplay.style.backgroundColor = `rgb(${resultRGB.r}, ${resultRGB.g}, ${resultRGB.b})`;
+
+            drawPigmentCanvas(c, m, y);
+            updateInfoDisplay(resultRGB, Math.round(c*100), Math.round(m*100), Math.round(y*100));
+        }
+
+        function drawPigmentCanvas(c, m, y) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const radius = 35;
+            const centerY = canvas.height / 2;
+            const centerX = canvas.width / 2;
+            const offset = 22;
+
+            ctx.globalCompositeOperation = 'multiply';
+
+            // Cyan Circle
+            ctx.fillStyle = `rgb(${Math.round(255 * (1 - c))}, 255, 255)`;
+            ctx.beginPath();
+            ctx.arc(centerX - offset, centerY - 10, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Magenta Circle
+            ctx.fillStyle = `rgb(255, ${Math.round(255 * (1 - m))}, 255)`;
+            ctx.beginPath();
+            ctx.arc(centerX + offset, centerY - 10, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Yellow Circle
+            ctx.fillStyle = `rgb(255, 255, ${Math.round(255 * (1 - y))})`;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY + 15, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // --- CHALLENGE GAME LOGIC ---
+        function startNewChallengeLevel() {
+            attemptsLeft = 3;
+            document.getElementById('ch-attempts').innerText = attemptsLeft;
+            document.getElementById('ch-result-box').className = 'result-modal';
+
+            // Randomize Target CMY Pigments (Step of 10% for fairness)
+            targetPigment.c = Math.floor(Math.random() * 11) * 0.1; // 0.0 to 1.0
+            targetPigment.m = Math.floor(Math.random() * 11) * 0.1;
+            targetPigment.y = Math.floor(Math.random() * 11) * 0.1;
+
+            // Randomize Base Object Color
+            const baseTints = ['#ffffff', '#fef08a', '#e0f2fe', '#fce7f3'];
+            const randomBase = baseTints[Math.floor(Math.random() * baseTints.length)];
+            targetBaseColor = hexToRgb(randomBase);
+
+            // Compute Target Resulting Color
+            const targetRGB = calculateSubtractive(targetBaseColor, targetPigment.c, targetPigment.m, targetPigment.y);
+
+            // Display Target Object Color
+            document.getElementById('ch-target-obj').style.backgroundColor = `rgb(${targetRGB.r}, ${targetRGB.g}, ${targetRGB.b})`;
+
+            // Reset user sliders
+            document.getElementById('ch-cyan-slider').value = 0;
+            document.getElementById('ch-magenta-slider').value = 0;
+            document.getElementById('ch-yellow-slider').value = 0;
+
+            updateChallengeMixer();
+        }
+
+        function updateChallengeMixer() {
+            const c = parseInt(document.getElementById('ch-cyan-slider').value) / 100;
+            const m = parseInt(document.getElementById('ch-magenta-slider').value) / 100;
+            const y = parseInt(document.getElementById('ch-yellow-slider').value) / 100;
+
+            document.getElementById('ch-c-text').innerText = Math.round(c * 100) + '%';
+            document.getElementById('ch-m-text').innerText = Math.round(m * 100) + '%';
+            document.getElementById('ch-y-text').innerText = Math.round(y * 100) + '%';
+
+            // Calculate user object color using targetBaseColor
+            const userRGB = calculateSubtractive(targetBaseColor, c, m, y);
+
+            document.getElementById('ch-user-obj').style.backgroundColor = `rgb(${userRGB.r}, ${userRGB.g}, ${userRGB.b})`;
+            updateInfoDisplay(userRGB, Math.round(c*100), Math.round(m*100), Math.round(y*100));
+        }
+
+        function submitChallengeAnswer() {
+            if (attemptsLeft <= 0) return;
+
+            const c = parseInt(document.getElementById('ch-cyan-slider').value) / 100;
+            const m = parseInt(document.getElementById('ch-magenta-slider').value) / 100;
+            const y = parseInt(document.getElementById('ch-yellow-slider').value) / 100;
+
+            const userRGB = calculateSubtractive(targetBaseColor, c, m, y);
+            const targetRGB = calculateSubtractive(targetBaseColor, targetPigment.c, targetPigment.m, targetPigment.y);
+
+            // Distance math in RGB space
+            const dist = Math.sqrt(
+                Math.pow(userRGB.r - targetRGB.r, 2) +
+                Math.pow(userRGB.g - targetRGB.g, 2) +
+                Math.pow(userRGB.b - targetRGB.b, 2)
+            );
+
+            const accuracy = Math.max(0, Math.round((1 - (dist / 441.67)) * 100));
+            const resultBox = document.getElementById('ch-result-box');
+            resultBox.classList.add('show');
+
+            attemptsLeft--;
+            document.getElementById('ch-attempts').innerText = attemptsLeft;
+
+            if (accuracy >= 88) {
+                const pointsGained = accuracy * 10;
+                score += pointsGained;
+                level++;
+                document.getElementById('ch-score').innerText = score;
+                document.getElementById('ch-level').innerText = level;
+
+                resultBox.className = 'result-modal show great';
+                resultBox.innerHTML = `🎉 ยอดเยี่ยมมาก! ความแม่นยำ <b>${accuracy}%</b><br>+${pointsGained} คะแนน! กำลังไปยังด่านถัดไป...`;
+
+                setTimeout(() => {
+                    startNewChallengeLevel();
+                }, 2200);
+
+            } else {
+                if (attemptsLeft > 0) {
+                    resultBox.className = 'result-modal show retry';
+                    resultBox.innerHTML = `❌ ความแม่นยำ <b>${accuracy}%</b> (ยังไม่ใกล้เคียงพอ)<br><small>เหลือโอกาสตรวจอีก ${attemptsLeft} ครั้ง</small>`;
+                } else {
+                    resultBox.className = 'result-modal show retry';
+                    resultBox.innerHTML = `💥 หมดโอกาสสำหรับด่านนี้! (แม่นยำ ${accuracy}%)<br><small>เฉลย CMY: Cyan ${Math.round(targetPigment.c*100)}%, Magenta ${Math.round(targetPigment.m*100)}%, Yellow ${Math.round(targetPigment.y*100)}%</small>`;
+                }
+            }
+        }
+
+        // --- HELPER MATH FUNCTIONS ---
+        function calculateSubtractive(baseRGB, c, m, y) {
+            // Pigment CMY subtracts light channels (Cyan absorbs Red, Magenta absorbs Green, Yellow absorbs Blue)
+            const r = Math.round(baseRGB.r * (1 - c));
+            const g = Math.round(baseRGB.g * (1 - m));
+            const b = Math.round(baseRGB.b * (1 - y));
+            return { r, g, b };
+        }
+
+        function hexToRgb(hex) {
+            let cleanHex = hex.replace('#', '');
+            if (cleanHex.length === 3) {
+                cleanHex = cleanHex.split('').map(char => char + char).join('');
+            }
+            const num = parseInt(cleanHex, 16);
+            return {
+                r: (num >> 16) & 255,
+                g: (num >> 8) & 255,
+                b: num & 255
+            };
+        }
+
+        function updateInfoDisplay(rgb, c, m, y) {
+            const hex = "#" + [rgb.r, rgb.g, rgb.b].map(x => x.toString(16).padStart(2, '0')).join('');
+            document.getElementById('hex-val').innerText = hex.toUpperCase();
+            document.getElementById('rgb-val').innerText = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+            document.getElementById('cmy-val').innerText = `${c}%, ${m}%, ${y}%`;
+        }
+
+        function resetSliders() {
+            document.getElementById('base-color-input').value = '#ffffff';
+            document.getElementById('cyan-slider').value = 0;
+            document.getElementById('magenta-slider').value = 0;
+            document.getElementById('yellow-slider').value = 0;
+            updateMixer();
+        }
+
+        // Initialize App
+        updateMixer();
+    </script>
+</body>
+</html>
